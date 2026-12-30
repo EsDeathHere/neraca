@@ -1,0 +1,4 @@
+.devdb/
+/neraca
+*.out
+.env

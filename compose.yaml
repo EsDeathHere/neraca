@@ -1,0 +1,26 @@
+# Local demo stack. The secrets below are for local use only.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: neraca
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      retries: 15
+
+  neraca:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["8080:8080"]
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/neraca?sslmode=disable
+      NERACA_API_KEY: ${NERACA_API_KEY:-dev-key-change-me-please}
+      NERACA_PROVIDER_SECRET: ${NERACA_PROVIDER_SECRET:-dev-provider-secret}
+      NERACA_SIMULATOR: "on"
+
+volumes:
+  pgdata:
